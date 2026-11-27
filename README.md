@@ -31,3 +31,14 @@ MERN stack chat app with private and group rooms, real-time messaging (socket.io
 
 ## API
 Postman collection: `ChatSphere API.postman_collection.json`
+
+## Deployment (Render API + MongoDB, Vercel frontend)
+
+The repository includes a Render Blueprint in `render.yaml`. It creates a Node.js API service and a private MongoDB service with a persistent disk. The MongoDB service and disk use paid Render resources; review the current price shown by Render before creating them.
+
+1. In Render, choose **New → Blueprint**, connect this repository, and select its deployment branch.
+2. Enter `CLIENT_URL` as the deployed Vercel site's origin (for example, `https://your-site.vercel.app`). Render generates the database credentials and JWT secrets.
+3. After the API deploys, copy its public URL from Render.
+4. In Vercel, set `VITE_API_URL` to that API URL and redeploy the frontend. The app uses this value for both HTTP requests and Socket.IO.
+
+For local frontend development, `VITE_API_URL` can be omitted; it defaults to `http://localhost:5000`.

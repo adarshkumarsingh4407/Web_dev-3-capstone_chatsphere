@@ -1,0 +1,48 @@
+services:
+  - type: pserv
+    name: chatsphere-mongo
+    runtime: docker
+    dockerfilePath: ./database/Dockerfile
+    plan: starter
+    envVars:
+      - key: MONGO_INITDB_ROOT_USERNAME
+        generateValue: true
+      - key: MONGO_INITDB_ROOT_PASSWORD
+        generateValue: true
+    disk:
+      name: mongo-data
+      mountPath: /data/db
+      sizeGB: 10
+
+  - type: web
+    name: chatsphere-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: MONGO_HOST
+        fromService:
+          type: pserv
+          name: chatsphere-mongo
+          property: host
+      - key: MONGO_USERNAME
+        fromService:
+          type: pserv
+          name: chatsphere-mongo
+          envVarKey: MONGO_INITDB_ROOT_USERNAME
+      - key: MONGO_PASSWORD
+        fromService:
+          type: pserv
+          name: chatsphere-mongo
+          envVarKey: MONGO_INITDB_ROOT_PASSWORD
